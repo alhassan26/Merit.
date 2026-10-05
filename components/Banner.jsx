@@ -1,0 +1,40 @@
+'use client'
+
+import { X } from 'lucide-react';
+import React from 'react'
+import toast from 'react-hot-toast';
+
+export default function Banner() {
+    const [isOpen, setIsOpen] = React.useState(true);
+
+    const handleClaim = () => {
+        setIsOpen(false);
+        toast.success('Coupon copied to clipboard!');
+        navigator.clipboard.writeText('MERIT20');
+    };
+
+    return isOpen && (
+        <div className="w-full px-6 py-2 font-medium text-sm text-white text-center bg-brand-600 animate-slide-down">
+            <div className='flex items-center justify-between max-w-7xl mx-auto gap-4'>
+                <p className="text-balance">Get 20% OFF on your first order with code <strong>MERIT20</strong></p>
+                <div className="flex items-center gap-3 shrink-0">
+                    <button
+                        onClick={handleClaim}
+                        type="button"
+                        className="btn btn-secondary btn-sm text-white bg-white/10 border-white/20 hover:bg-white/20 whitespace-nowrap"
+                    >
+                        Copy Code
+                    </button>
+                    <button
+                        onClick={() => setIsOpen(false)}
+                        type="button"
+                        className="p-1 text-white/70 hover:text-white hover:bg-white/10 rounded-lg transition-colors"
+                        aria-label="Dismiss banner"
+                    >
+                        <X size={16} aria-hidden="true" />
+                    </button>
+                </div>
+            </div>
+        </div>
+    );
+};
