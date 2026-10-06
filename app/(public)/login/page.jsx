@@ -88,6 +88,7 @@ export default function Login() {
                                     onChange={handleChange}
                                     className={`input pl-10 ${errors.email ? 'border-error' : ''}`}
                                     autoComplete="email"
+                                    placeholder="Enter your email address"
                                     required
                                 />
                             </div>
@@ -106,7 +107,9 @@ export default function Login() {
                                     onChange={handleChange}
                                     className={`input pl-10 pr-10 ${errors.password ? 'border-error' : ''}`}
                                     autoComplete={isLogin ? 'current-password' : 'new-password'}
+                                    placeholder="Enter your Password"
                                     required
+
                                 />
                                 <button
                                     type="button"
@@ -133,8 +136,17 @@ export default function Login() {
                                         onChange={handleChange}
                                         className={`input pl-10 pr-10 ${errors.confirmPassword ? 'border-error' : ''}`}
                                         autoComplete="new-password"
+                                        placeholder="Confirm your Password"
                                         required
                                     />
+                                    <button
+                                    type="button"
+                                    onClick={() => setShowPassword(!showPassword)}
+                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600"
+                                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                                    >
+                                        {showPassword ? <EyeOff size={20} aria-hidden="true" /> : <Eye size={20} aria-hidden="true" />}
+                                    </button>
                                 </div>
                                 {errors.confirmPassword && <p className="form-error">{errors.confirmPassword}</p>}
                             </div>
