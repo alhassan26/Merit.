@@ -9,7 +9,7 @@ const Hero = () => {
     const currency = process.env.NEXT_PUBLIC_CURRENCY_SYMBOL || '$'
 
     return (
-        <section className="relative py-12 md:py-20 lg:py-28 mt-[-90]">
+        <section className="relative py-12 md:py-20 lg:py-28 mt-[-90] mb-[-100]">
             <div className="container">
                 <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-start">
                     {/* Main Hero Content */}

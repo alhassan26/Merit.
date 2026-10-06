@@ -19,8 +19,8 @@ export default function Contact() {
 
     return (
         <div className="min-h-screen">
+            <PageTitle heading="Contact Us" text="We'd love to hear from you. Reach out and we'll respond within 24 hours." />
             <div className="container py-8 md:py-16 lg:py-20">
-                <PageTitle heading="Contact Us" text="We'd love to hear from you. Reach out and we'll respond within 24 hours." />
                 <div className="grid lg:grid-cols-12 gap-8 lg:gap-12">
                     <div className="lg:col-span-5">
                         <div className="space-y-8">
