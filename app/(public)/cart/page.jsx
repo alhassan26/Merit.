@@ -71,7 +71,7 @@ export default function Cart() {
                                     <div key={item.id} className="grid lg:grid-cols-12 gap-4 px-6 py-6 items-center">
                                         {/* Product Info */}
                                         <div className="lg:col-span-5 flex gap-4 min-w-0">
-                                            <Link href={`/product/${item.id}`} className="flex-shrink-0 w-20 h-20 rounded-xl bg-neutral-100 overflow-hidden" aria-label={item.name}>
+                                            <Link href={`/product/${item.id}`} className="flex-shrink-0 w-20 h-20 rounded-xl bg-neutral-100 overflow-hidden relative" aria-label={item.name}>
                                                 <Image
                                                     src={item.images[0]}
                                                     alt=""
@@ -126,7 +126,7 @@ export default function Cart() {
                             {cartArray.map((item, index) => (
                                 <article key={item.id} className="card p-4">
                                     <div className="flex gap-4">
-                                        <Link href={`/product/${item.id}`} className="flex-shrink-0 w-16 h-16 rounded-lg bg-neutral-100 overflow-hidden" aria-label={item.name}>
+                                        <Link href={`/product/${item.id}`} className="flex-shrink-0 w-16 h-16 rounded-lg bg-neutral-100 overflow-hidden relative" aria-label={item.name}>
                                             <Image src={item.images[0]} alt="" fill className="object-cover" sizes="64px" />
                                         </Link>
                                         <div className="flex-1 min-w-0">
