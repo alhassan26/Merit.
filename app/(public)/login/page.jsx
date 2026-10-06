@@ -69,6 +69,7 @@ export default function Login() {
                                         autoComplete="name"
                                         required={!isLogin}
                                         disabled={isLogin}
+                                        placeholder="Enter your full name"
                                     />
                                 </div>
                                 {errors.name && <p className="form-error">{errors.name}</p>}

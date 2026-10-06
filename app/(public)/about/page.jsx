@@ -5,7 +5,8 @@ import Link from "next/link";
 export default function About() {
     return (
         <div className="min-h-screen">
-            <div className="container py-8 md:py-16 lg:py-20">
+            <PageTitle heading="About Merit" text="Quality products, prices that merit trust." />
+            <div className="container py-6 md:py-12 lg:py-16">
                 <div className="max-w-3xl mx-auto prose prose-neutral">
                     <h2 className="heading-3 text-neutral-900 mb-6">Our Story</h2>
                     <p className="text-neutral-600 leading-relaxed mb-6">

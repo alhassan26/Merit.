@@ -4,7 +4,7 @@ import Link from 'next/link'
 
 const PageTitle = ({ heading, text, path = "/", linkText }) => {
     return (
-        <div className="my-6">
+        <div className="p-6 ml-10">
             <h2 className="text-2xl font-semibold">{heading}</h2>
             <div className="flex items-center gap-3">
                 <p className="text-slate-600">{text}</p>

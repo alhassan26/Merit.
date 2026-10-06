@@ -70,6 +70,7 @@ export default function Contact() {
                                         className="input"
                                         required
                                         autoComplete="name"
+                                        placeholder="Enter your full name"
                                     />
                                 </div>
                                 <div>
@@ -82,6 +83,7 @@ export default function Contact() {
                                         className="input"
                                         required
                                         autoComplete="email"
+                                        placeholder="Enter your email address"
                                     />
                                 </div>
                             </div>
