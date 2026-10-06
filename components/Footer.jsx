@@ -50,7 +50,7 @@ const Footer = () => {
     return (
         <footer className="bg-neutral-900 text-neutral-300" role="contentinfo">
             <div className="container py-12 md:py-16 lg:py-20">
-                <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-8 lg:gap-12">
+                <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-8 lg:gap-12">
                     {/* Brand Column */}
                     <div className="col-span-2 lg:col-span-1 max-w-xs">
                         <Link href="/" className="inline-block mb-6" aria-label="Merit - Home">
