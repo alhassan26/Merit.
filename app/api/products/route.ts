@@ -26,6 +26,12 @@ export async function GET(request: Request) {
             logo: true
           }
         },
+        rating: {
+          select: {
+            id: true,
+            rating: true
+          }
+        },
         _count: {
           select: {
             orderItems: true,

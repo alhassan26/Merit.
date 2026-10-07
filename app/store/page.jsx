@@ -1,15 +1,18 @@
 'use client'
-import { dummyStoreDashboardData } from "@/assets/assets"
+import { assets } from "@/assets/assets"
 import Loading from "@/components/Loading"
 import { CircleDollarSignIcon, ShoppingBasketIcon, StarIcon, TagsIcon } from "lucide-react"
 import Image from "next/image"
 import { useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
+import toast from "react-hot-toast"
+import { useSession } from "next-auth/react"
 
 export default function Dashboard() {
 
     const currency = process.env.NEXT_PUBLIC_CURRENCY_SYMBOL || '$'
 
+    const { data: session, status: authStatus } = useSession()
     const router = useRouter()
 
     const [loading, setLoading] = useState(true)
@@ -28,13 +31,53 @@ export default function Dashboard() {
     ]
 
     const fetchDashboardData = async () => {
-        setDashboardData(dummyStoreDashboardData)
-        setLoading(false)
+        try {
+            // Fetch the logged-in user's store
+            const storesRes = await fetch('/api/stores')
+            const storesData = await storesRes.json()
+            const store = storesData.success && storesData.data.find((s) => s.userId === session.user.id)
+            if (!store) {
+                toast.error('No store found. Please create a store first.')
+                router.push('/create-store')
+                return
+            }
+
+            // Fetch store products, orders and ratings in parallel
+            const [productsRes, ordersRes, ratingsRes] = await Promise.all([
+                fetch(`/api/products?storeId=${store.id}`),
+                fetch(`/api/orders?storeId=${store.id}`),
+                fetch(`/api/ratings?storeId=${store.id}`),
+            ])
+            const [productsData, ordersData, ratingsData] = await Promise.all([
+                productsRes.json(),
+                ordersRes.json(),
+                ratingsRes.json(),
+            ])
+
+            const totalEarnings = ordersData.success
+                ? ordersData.data.filter((order) => order.isPaid).reduce((sum, order) => sum + order.total, 0)
+                : 0
+
+            setDashboardData({
+                totalProducts: productsData.success ? productsData.count : 0,
+                totalEarnings: Math.round(totalEarnings * 100) / 100,
+                totalOrders: ordersData.success ? ordersData.count : 0,
+                ratings: ratingsData.success ? ratingsData.data : [],
+            })
+        } catch (error) {
+            toast.error('Failed to load dashboard data')
+        } finally {
+            setLoading(false)
+        }
     }
 
     useEffect(() => {
-        fetchDashboardData()
-    }, [])
+        if (authStatus === 'unauthenticated') {
+            router.push('/login')
+        } else if (authStatus === 'authenticated') {
+            fetchDashboardData()
+        }
+    }, [authStatus])
 
     if (loading) return <Loading />
 
@@ -59,12 +102,15 @@ export default function Dashboard() {
             <h2>Total Reviews</h2>
 
             <div className="mt-5">
+                {dashboardData.ratings.length === 0 && (
+                    <p className="text-slate-400">No reviews yet.</p>
+                )}
                 {
                     dashboardData.ratings.map((review, index) => (
-                        <div key={index} className="flex max-sm:flex-col gap-5 sm:items-center justify-between py-6 border-b border-slate-200 text-sm text-slate-600 max-w-4xl">
+                        <div key={review.id || index} className="flex max-sm:flex-col gap-5 sm:items-center justify-between py-6 border-b border-slate-200 text-sm text-slate-600 max-w-4xl">
                             <div>
                                 <div className="flex gap-3">
-                                    <Image src={review.user.image} alt="" className="w-10 aspect-square rounded-full" width={100} height={100} />
+                                    <Image src={review.user.image || assets.upload_area} alt="" className="w-10 aspect-square rounded-full" width={100} height={100} />
                                     <div>
                                         <p className="font-medium">{review.user.name}</p>
                                         <p className="font-light text-slate-500">{new Date(review.createdAt).toDateString()}</p>

@@ -2,15 +2,41 @@
 import PageTitle from "@/components/PageTitle"
 import { useEffect, useState } from "react";
 import OrderItem from "@/components/OrderItem";
-import { orderDummyData } from "@/assets/assets";
+import Loading from "@/components/Loading";
+import toast from "react-hot-toast";
+import { useSession } from "next-auth/react";
+import { useRouter } from "next/navigation";
 
 export default function Orders() {
 
+    const { data: session, status: authStatus } = useSession()
+    const router = useRouter()
+
     const [orders, setOrders] = useState([]);
+    const [loading, setLoading] = useState(true);
+
+    const fetchOrders = async () => {
+        try {
+            const res = await fetch(`/api/orders?userId=${session.user.id}`)
+            const data = await res.json()
+            if (!data.success) throw new Error(data.error || 'Failed to fetch orders')
+            setOrders(data.data)
+        } catch (error) {
+            toast.error(error.message || 'Failed to load orders')
+        } finally {
+            setLoading(false)
+        }
+    }
 
     useEffect(() => {
-        setOrders(orderDummyData)
-    }, []);
+        if (authStatus === 'unauthenticated') {
+            router.push('/login')
+        } else if (authStatus === 'authenticated') {
+            fetchOrders()
+        }
+    }, [authStatus]);
+
+    if (loading && authStatus !== 'unauthenticated') return <Loading />
 
     return (
         <div className="min-h-[70vh] mx-6">
