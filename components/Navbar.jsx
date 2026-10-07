@@ -1,20 +1,23 @@
 'use client'
 
-import { Search, ShoppingCart, Menu, X, User, LogIn } from "lucide-react";
+import { Search, ShoppingCart, Menu, X, User, LogIn, LogOut, Settings, Bell } from "lucide-react";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import { useState, useEffect } from "react";
 import { useSelector } from "react-redux";
+import { useSession, signOut } from "next-auth/react";
 import Logo from "./Logo";
 
 const Navbar = () => {
     const router = useRouter();
     const pathname = usePathname();
+    const { data: session, status } = useSession();
 
     const [search, setSearch] = useState('');
     const [isScrolled, setIsScrolled] = useState(false);
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [searchOpen, setSearchOpen] = useState(false);
+    const [userMenuOpen, setUserMenuOpen] = useState(false);
 
     const cartCount = useSelector(state => state.cart.total);
 
@@ -115,14 +118,85 @@ const Navbar = () => {
                             )}
                         </Link>
 
-                        {/* Account / Login */}
-                        <Link
-                            href="/login"
-                            className="btn btn-primary btn-sm hidden sm:flex"
-                        >
-                            <LogIn size={16} aria-hidden="true" />
-                            <span>Sign In</span>
-                        </Link>
+                        {/* Account - Conditional based on auth status */}
+                        {status === 'authenticated' ? (
+                            <div className="relative">
+                                <button
+                                    onClick={() => setUserMenuOpen(!userMenuOpen)}
+                                    className="flex items-center gap-2 p-2 text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100 rounded-lg transition-colors"
+                                    aria-label="User menu"
+                                    aria-expanded={userMenuOpen}
+                                    aria-haspopup="true"
+                                >
+                                    <div className="w-8 h-8 rounded-full bg-brand-100 flex items-center justify-center">
+                                        {session?.user?.image ? (
+                                            <img
+                                                src={session.user.image}
+                                                alt=""
+                                                className="w-8 h-8 rounded-full"
+                                            />
+                                        ) : (
+                                            <User size={16} className="text-brand-600" aria-hidden="true" />
+                                        )}
+                                    </div>
+                                    <span className="hidden sm:block font-medium text-neutral-900">
+                                        {session?.user?.name || 'Account'}
+                                    </span>
+                                </button>
+
+                                {userMenuOpen && (
+                                    <>
+                                        <div className="fixed inset-0 z-40" onClick={() => setUserMenuOpen(false)} />
+                                        <div className="absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-lg border border-neutral-200 py-2 z-50 animate-scale-in">
+                                            <div className="px-4 py-3 border-b border-neutral-200">
+                                                <p className="font-medium text-neutral-900 text-sm">{session?.user?.name || 'User'}</p>
+                                                <p className="text-xs text-neutral-500 truncate">{session?.user?.email}</p>
+                                            </div>
+                                            <Link
+                                                href="/account"
+                                                className="flex items-center gap-3 px-4 py-2 text-sm text-neutral-600 hover:bg-neutral-50 hover:text-neutral-900"
+                                                onClick={() => setUserMenuOpen(false)}
+                                            >
+                                                <User size={16} aria-hidden="true" />
+                                                My Account
+                                            </Link>
+                                            <Link
+                                                href="/orders"
+                                                className="flex items-center gap-3 px-4 py-2 text-sm text-neutral-600 hover:bg-neutral-50 hover:text-neutral-900"
+                                                onClick={() => setUserMenuOpen(false)}
+                                            >
+                                                <ShoppingCart size={16} aria-hidden="true" />
+                                                My Orders
+                                            </Link>
+                                            <Link
+                                                href="/create-store"
+                                                className="flex items-center gap-3 px-4 py-2 text-sm text-neutral-600 hover:bg-neutral-50 hover:text-neutral-900"
+                                                onClick={() => setUserMenuOpen(false)}
+                                            >
+                                                <Settings size={16} aria-hidden="true" />
+                                                Become a Seller
+                                            </Link>
+                                            <hr className="divider my-2" />
+                                            <button
+                                                onClick={() => signOut({ callbackUrl: '/' })}
+                                                className="flex items-center gap-3 px-4 py-2 text-sm text-error hover:bg-error/10 w-full text-left"
+                                            >
+                                                <LogOut size={16} aria-hidden="true" />
+                                                Sign Out
+                                            </button>
+                                        </div>
+                                    </>
+                                )}
+                            </div>
+                        ) : (
+                            <Link
+                                href="/login"
+                                className="btn btn-primary btn-sm hidden sm:flex"
+                            >
+                                <LogIn size={16} aria-hidden="true" />
+                                <span>Sign In</span>
+                            </Link>
+                        )}
                     </div>
 
                     {/* Mobile Actions */}
@@ -210,21 +284,59 @@ const Navbar = () => {
                                 </Link>
                             ))}
                             <hr className="divider my-3" />
-                            <Link
-                                href="/login"
-                                onClick={() => setMobileMenuOpen(false)}
-                                className="btn btn-primary btn-md w-full justify-center"
-                            >
-                                <LogIn size={16} aria-hidden="true" />
-                                <span>Sign In</span>
-                            </Link>
-                            <Link
-                                href="/create-store"
-                                onClick={() => setMobileMenuOpen(false)}
-                                className="btn btn-secondary btn-md w-full justify-center"
-                            >
-                                <span>Become a Seller</span>
-                            </Link>
+                            {status === 'authenticated' ? (
+                                <>
+                                    <Link
+                                        href="/account"
+                                        onClick={() => setMobileMenuOpen(false)}
+                                        className="btn btn-primary btn-md w-full justify-center"
+                                    >
+                                        <User size={16} aria-hidden="true" />
+                                        <span>My Account</span>
+                                    </Link>
+                                    <Link
+                                        href="/orders"
+                                        onClick={() => setMobileMenuOpen(false)}
+                                        className="btn btn-secondary btn-md w-full justify-center"
+                                    >
+                                        <ShoppingCart size={16} aria-hidden="true" />
+                                        <span>My Orders</span>
+                                    </Link>
+                                    <Link
+                                        href="/create-store"
+                                        onClick={() => setMobileMenuOpen(false)}
+                                        className="btn btn-secondary btn-md w-full justify-center"
+                                    >
+                                        <Settings size={16} aria-hidden="true" />
+                                        <span>Become a Seller</span>
+                                    </Link>
+                                    <button
+                                        onClick={() => signOut({ callbackUrl: '/' })}
+                                        className="btn btn-error btn-md w-full justify-center"
+                                    >
+                                        <LogOut size={16} aria-hidden="true" />
+                                        <span>Sign Out</span>
+                                    </button>
+                                </>
+                            ) : (
+                                <>
+                                    <Link
+                                        href="/login"
+                                        onClick={() => setMobileMenuOpen(false)}
+                                        className="btn btn-primary btn-md w-full justify-center"
+                                    >
+                                        <LogIn size={16} aria-hidden="true" />
+                                        <span>Sign In</span>
+                                    </Link>
+                                    <Link
+                                        href="/create-store"
+                                        onClick={() => setMobileMenuOpen(false)}
+                                        className="btn btn-secondary btn-md w-full justify-center"
+                                    >
+                                        <span>Become a Seller</span>
+                                    </Link>
+                                </>
+                            )}
                         </nav>
                     </div>
                 )}
