@@ -36,7 +36,7 @@ export default function Banner() {
             }
         }
         fetchActiveCoupon()
-    }, [])
+    }, []);
 
     const handleClaim = () => {
         if (coupon?.code) {
@@ -44,6 +44,21 @@ export default function Banner() {
             toast.success('Coupon copied to clipboard!');
             navigator.clipboard.writeText(coupon.code);
         }
+    };
+
+    // Determine audience badge text based on coupon settings
+    const getAudienceBadge = (coupon) => {
+        if (coupon.forNewUser && coupon.forMember) {
+            return <span className="ml-2 px-2 py-0.5 text-xs bg-white/20 rounded">New users & Plus members</span>;
+        }
+        if (coupon.forNewUser) {
+            return <span className="ml-2 px-2 py-0.5 text-xs bg-white/20 rounded">New users only</span>;
+        }
+        if (coupon.forMember) {
+            return <span className="ml-2 px-2 py-0.5 text-xs bg-white/20 rounded bg-amber-100 text-amber-900">Plus members only</span>;
+        }
+        // All users (default)
+        return <span className="ml-2 px-2 py-0.5 text-xs bg-white/20 rounded">All users</span>;
     };
 
     if (loading) return null;
@@ -54,7 +69,7 @@ export default function Banner() {
             <div className='flex items-center justify-between max-w-7xl mx-auto gap-4'>
                 <p className="text-balance">
                     Get {coupon.discount}% OFF with code <strong>{coupon.code}</strong>
-                    {coupon.forNewUser && <span className="ml-2 px-2 py-0.5 text-xs bg-white/20 rounded">New users only</span>}
+                    {getAudienceBadge(coupon)}
                 </p>
                 <div className="flex items-center gap-3 shrink-0">
                     <button

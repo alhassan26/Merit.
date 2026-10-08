@@ -155,28 +155,54 @@ export default function AdminCoupons() {
                 </label>
 
                 <div className="mt-5">
-                    <div className="flex gap-2 mt-3">
-                        <label className="relative inline-flex items-center cursor-pointer text-gray-900 gap-3">
-                            <input type="checkbox" className="sr-only peer"
-                                name="forNewUser" checked={newCoupon.forNewUser}
-                                onChange={(e) => setNewCoupon({ ...newCoupon, forNewUser: e.target.checked })}
+                    <p className="text-sm font-medium text-slate-700 mb-3">Audience</p>
+                    <div className="space-y-3">
+                        {/* All Users - default */}
+                        <label className="flex items-center gap-3 cursor-pointer">
+                            <input type="radio" className="sr-only peer"
+                                name="audience" value="all"
+                                checked={!newCoupon.forNewUser && !newCoupon.forMember}
+                                onChange={(e) => setNewCoupon({ ...newCoupon, forNewUser: false, forMember: false })}
                             />
-                            <div className="w-11 h-6 bg-slate-300 rounded-full peer peer-checked:bg-green-600 transition-colors duration-200"></div>
-                            <span className="dot absolute left-1 top-1 w-4 h-4 bg-white rounded-full transition-transform duration-200 ease-in-out peer-checked:translate-x-5"></span>
+                            <div className="relative flex items-center justify-center w-5 h-5 border-2 border-slate-300 rounded-full peer peer-checked:border-brand-600 peer-checked:bg-brand-600 transition-colors duration-200">
+                                <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-2 h-2 bg-white rounded-full opacity-0 peer-checked:opacity-100 transition-opacity duration-200"></span>
+                            </div>
+                            <span className="text-slate-700">All Users</span>
                         </label>
-                        <p>For New User</p>
-                    </div>
-                    <div className="flex gap-2 mt-3">
-                        <label className="relative inline-flex items-center cursor-pointer text-gray-900 gap-3">
-                            <input type="checkbox" className="sr-only peer"
-                                name="forMember" checked={newCoupon.forMember}
-                                onChange={(e) => setNewCoupon({ ...newCoupon, forMember: e.target.checked })}
+
+                        {/* New Users Only */}
+                        <label className="flex items-center gap-3 cursor-pointer">
+                            <input type="radio" className="sr-only peer"
+                                name="audience" value="new"
+                                checked={newCoupon.forNewUser && !newCoupon.forMember}
+                                onChange={(e) => setNewCoupon({ ...newCoupon, forNewUser: true, forMember: false })}
                             />
-                            <div className="w-11 h-6 bg-slate-300 rounded-full peer peer-checked:bg-green-600 transition-colors duration-200"></div>
-                            <span className="dot absolute left-1 top-1 w-4 h-4 bg-white rounded-full transition-transform duration-200 ease-in-out peer-checked:translate-x-5"></span>
+                            <div className="relative flex items-center justify-center w-5 h-5 border-2 border-slate-300 rounded-full peer peer-checked:border-brand-600 peer-checked:bg-brand-600 transition-colors duration-200">
+                                <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-2 h-2 bg-white rounded-full opacity-0 peer-checked:opacity-100 transition-opacity duration-200"></span>
+                            </div>
+                            <span className="text-slate-700 flex items-center gap-2">
+                                <UserCheck size={14} className="text-blue-600" />
+                                New Users Only
+                            </span>
                         </label>
-                        <p>For Member (Plus)</p>
+
+                        {/* Plus Members Only */}
+                        <label className="flex items-center gap-3 cursor-pointer">
+                            <input type="radio" className="sr-only peer"
+                                name="audience" value="member"
+                                checked={newCoupon.forMember && !newCoupon.forNewUser}
+                                onChange={(e) => setNewCoupon({ ...newCoupon, forMember: true, forNewUser: false })}
+                            />
+                            <div className="relative flex items-center justify-center w-5 h-5 border-2 border-slate-300 rounded-full peer peer-checked:border-brand-600 peer-checked:bg-brand-600 transition-colors duration-200">
+                                <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-2 h-2 bg-white rounded-full opacity-0 peer-checked:opacity-100 transition-opacity duration-200"></span>
+                            </div>
+                            <span className="text-slate-700 flex items-center gap-2">
+                                <Crown size={14} className="text-amber-600" />
+                                Plus Members Only
+                            </span>
+                        </label>
                     </div>
+
                     <div className="flex gap-2 mt-3">
                         <label className="relative inline-flex items-center cursor-pointer text-gray-900 gap-3">
                             <input type="checkbox" className="sr-only peer"
