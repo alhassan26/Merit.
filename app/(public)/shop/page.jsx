@@ -14,6 +14,7 @@ function ShopContent() {
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState(null)
     const [categories, setCategories] = useState([])
+    const [allCategories, setAllCategories] = useState([])
 
     useEffect(() => {
         async function fetchProducts() {
@@ -35,7 +36,7 @@ function ShopContent() {
                 if (data.success) {
                     setProducts(data.data)
 
-                    // Extract unique categories
+                    // Extract unique categories from current results
                     const uniqueCategories = [...new Set(data.data.map(p => p.category))]
                     setCategories(uniqueCategories)
                 } else {
@@ -51,6 +52,23 @@ function ShopContent() {
 
         fetchProducts()
     }, [search, category])
+
+    // Fetch all categories once for the filter (not affected by current category filter)
+    useEffect(() => {
+        async function fetchAllCategories() {
+            try {
+                const response = await fetch('/api/products?limit=0')
+                const data = await response.json()
+                if (data.success) {
+                    const uniqueCategories = [...new Set(data.data.map(p => p.category))]
+                    setAllCategories(uniqueCategories)
+                }
+            } catch (err) {
+                console.error('Failed to fetch categories:', err)
+            }
+        }
+        fetchAllCategories()
+    }, [])
 
     const handleCategoryFilter = (cat) => {
         const params = new URLSearchParams()
@@ -75,7 +93,7 @@ function ShopContent() {
                 </div>
 
                 {/* Category Filters */}
-                {categories.length > 0 && (
+                {allCategories.length > 0 && (
                     <div className="mb-6 flex gap-2 flex-wrap">
                         <button
                             onClick={() => handleCategoryFilter(null)}
@@ -87,7 +105,7 @@ function ShopContent() {
                         >
                             All Categories
                         </button>
-                        {categories.map((cat) => (
+                        {allCategories.map((cat) => (
                             <button
                                 key={cat}
                                 onClick={() => handleCategoryFilter(cat)}

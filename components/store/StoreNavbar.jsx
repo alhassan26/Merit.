@@ -22,9 +22,7 @@ const StoreNavbar = ({ storeInfo }) => {
                         >
                             <Menu size={20} aria-hidden="true" />
                         </button>
-                        <Link href="/" className="flex items-center gap-2">
-                            <Logo size="lg" showTagline className="hidden lg:inline-flex" />
-                        </Link>
+                        <Logo size="lg" showTagline className="hidden lg:inline-flex" />
                         <span className="hidden lg:inline-block px-3 py-1 text-xs font-semibold text-brand-700 bg-brand-100 rounded-full">
                             Seller Dashboard
                         </span>

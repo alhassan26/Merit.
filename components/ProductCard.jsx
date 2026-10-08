@@ -3,11 +3,15 @@ import { Star, Heart, ShoppingCart, Eye } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useState } from 'react'
+import { useDispatch } from 'react-redux'
+import { addToCart } from '@/lib/features/cart/cartSlice'
+import toast from 'react-hot-toast'
 
 const ProductCard = ({ product }) => {
     const currency = process.env.NEXT_PUBLIC_CURRENCY_SYMBOL || '$'
     const [isHovered, setIsHovered] = useState(false)
     const [isWishlisted, setIsWishlisted] = useState(false)
+    const dispatch = useDispatch()
 
     // calculate the average rating of the product
     const rating = product.rating.length > 0
@@ -17,6 +21,17 @@ const ProductCard = ({ product }) => {
     const discountPercent = product.mrp > product.price
         ? Math.round(((product.mrp - product.price) / product.mrp) * 100)
         : 0
+
+    const handleAddToCart = (e) => {
+        e.preventDefault()
+        e.stopPropagation()
+        if (!product.inStock) {
+            toast.error('This product is out of stock')
+            return
+        }
+        dispatch(addToCart({ productId: product.id }))
+        toast.success(`${product.name} added to cart`)
+    }
 
     return (
         <Link
@@ -35,6 +50,15 @@ const ProductCard = ({ product }) => {
                         className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                         sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 20vw"
                     />
+
+                    {/* Out of Stock Badge */}
+                    {!product.inStock && (
+                        <div className="absolute inset-0 bg-black/50 flex items-center justify-center z-10">
+                            <span className="bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-semibold">
+                                Out of Stock
+                            </span>
+                        </div>
+                    )}
 
                     {/* Discount Badge */}
                     {discountPercent > 0 && (
@@ -124,15 +148,15 @@ const ProductCard = ({ product }) => {
 
                     {/* Add to Cart Button */}
                     <button
-                        onClick={(e) => {
-                            e.preventDefault()
-                            e.stopPropagation()
-                        }}
-                        className="btn btn-primary w-full justify-center mt-2 opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-fast"
+                        onClick={handleAddToCart}
+                        disabled={!product.inStock}
+                        className={`btn btn-primary w-full justify-center mt-2 opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-fast ${
+                            !product.inStock ? 'opacity-50 cursor-not-allowed bg-gray-400' : ''
+                        }`}
                         aria-label={`Add ${product.name} to cart`}
                     >
                         <ShoppingCart size={16} aria-hidden="true" />
-                        <span>Add to Cart</span>
+                        <span>{product.inStock ? 'Add to Cart' : 'Out of Stock'}</span>
                     </button>
                 </div>
             </article>

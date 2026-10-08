@@ -1,5 +1,5 @@
 'use client'
-import { Star, ArrowRight, MessageSquare, CheckCircle, UserCircle } from "lucide-react"
+import { Star, ArrowRight, MessageSquare, CheckCircle, UserCircle, User } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 import { useState } from "react"
@@ -137,12 +137,18 @@ const ProductDescription = ({ product }) => {
                             <article key={index} className="card p-6">
                                 <div className="flex gap-4">
                                     <div className="flex-shrink-0 w-12 h-12 rounded-full bg-neutral-100 overflow-hidden">
-                                        <Image
-                                            src={item.user.image}
-                                            alt=""
-                                            fill
-                                            className="object-cover"
-                                        />
+                                        {item.user.image ? (
+                                            <Image
+                                                src={item.user.image}
+                                                alt=""
+                                                fill
+                                                className="object-cover"
+                                            />
+                                        ) : (
+                                            <div className="w-full h-full flex items-center justify-center">
+                                                <User size={24} className="text-neutral-400" />
+                                            </div>
+                                        )}
                                     </div>
                                     <div className="flex-1 min-w-0">
                                         <div className="flex items-center justify-between gap-4">

@@ -2,7 +2,6 @@
 import { useParams } from "next/navigation"
 import { useEffect, useState } from "react"
 import ProductDetails from "@/components/ProductDetails"
-import ProductDescription from "@/components/ProductDescription"
 
 export default function Product() {
     const { productId } = useParams()
@@ -82,11 +81,8 @@ export default function Product() {
                     <span className="text-gray-900">{product.category}</span>
                 </div>
 
-                {/* Product Details */}
+                {/* Product Details (includes Description, Reviews, Specs tabs) */}
                 <ProductDetails product={product} />
-
-                {/* Description & Reviews */}
-                <ProductDescription product={product} />
             </div>
         </div>
     )
