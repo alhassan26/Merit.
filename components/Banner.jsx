@@ -5,18 +5,18 @@ import React from 'react'
 import toast from 'react-hot-toast';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { useSession } from 'next-auth/react';
 
 export default function Banner() {
     const [isOpen, setIsOpen] = React.useState(true);
     const [coupon, setCoupon] = useState(null);
-    const { data: session } = useSession();
+    const [loading, setLoading] = React.useState(true);
 
     useEffect(() => {
         const fetchActiveCoupon = async () => {
             try {
                 const res = await fetch('/api/coupons')
                 const data = await res.json()
+                console.log('Coupon API response:', data) // Debug
                 if (data.success && data.data.length > 0) {
                     const activeCoupon = data.data[0]
                     if (activeCoupon) {
@@ -25,11 +25,14 @@ export default function Banner() {
                         setIsOpen(false)
                     }
                 } else {
+                    // No coupons in database - hide banner
                     setIsOpen(false)
                 }
             } catch (error) {
                 console.error('Failed to fetch coupon:', error)
                 setIsOpen(false)
+            } finally {
+                setLoading(false)
             }
         }
         fetchActiveCoupon()
@@ -43,6 +46,7 @@ export default function Banner() {
         }
     };
 
+    if (loading) return null;
     if (!isOpen || !coupon) return null;
 
     return (

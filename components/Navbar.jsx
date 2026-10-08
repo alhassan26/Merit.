@@ -80,7 +80,7 @@ const Navbar = () => {
             <div className="container">
                 <div className="flex items-center justify-between h-16 md:h-18">
                     {/* Logo */}
-                    <Logo size="lg" showTagline />
+                    <Logo size="lg" showTagline isPlus={session?.user?.isPlus} />
 
                     {/* Desktop Navigation */}
                     <nav className="hidden md:flex items-center gap-8" aria-label="Main navigation">

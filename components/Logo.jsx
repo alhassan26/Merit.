@@ -1,12 +1,14 @@
 'use client'
 
 import Link from 'next/link'
+import { Crown } from 'lucide-react'
 
 export function Logo({
   className = '',
   size = 'md',
   variant = 'default',
-  showTagline = false
+  showTagline = false,
+  isPlus = false
 }) {
   const sizeClasses = {
     sm: 'text-2xl',
@@ -24,14 +26,22 @@ export function Logo({
 
   return (
     <Link href="/" className={`flex items-center gap-2 ${className}`} aria-label="Merit - Home">
-      <span className={`${sizeClasses[size]} font-bold tracking-tight text-neutral-900`}>
-        Merit
-      </span>
-      {showTagline && (
-        <span className={`${taglineClasses[size]} font-medium text-brand-600 hidden sm:inline-block`}>
-          .
+      <span className="relative flex items-center">
+        <span className={`${sizeClasses[size]} font-bold tracking-tight text-neutral-900`}>
+          Merit
         </span>
-      )}
+        {isPlus && (
+          <span className="absolute -top-1 -right-11 px-2 py-0.5 rounded-full flex items-center gap-1 text-white bg-amber-500 text-[10px] font-semibold">
+            <Crown size={8} />
+            Plus
+          </span>
+        )}
+        {showTagline && (
+          <span className={`${taglineClasses[size]} font-medium text-brand-600 hidden sm:inline-block`}>
+            .
+          </span>
+        )}
+      </span>
       <span className="sr-only">Home</span>
     </Link>
   )
