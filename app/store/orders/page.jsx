@@ -17,7 +17,10 @@ export default function StoreOrders() {
     const [storeId, setStoreId] = useState(null)
 
     const fetchOrders = async () => {
-        if (!storeId) return
+        if (!storeId) {
+            setLoading(false)
+            return
+        }
         try {
             const res = await fetch(`/api/orders?storeId=${storeId}`)
             const data = await res.json()
@@ -27,6 +30,7 @@ export default function StoreOrders() {
                 toast.error(data.error || 'Failed to fetch orders')
             }
         } catch (error) {
+            console.error('Fetch orders error:', error)
             toast.error('Failed to fetch orders')
         } finally {
             setLoading(false)

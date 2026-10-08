@@ -15,30 +15,25 @@ export default function Banner() {
     useEffect(() => {
         const fetchActiveCoupon = async () => {
             try {
-                const res = await fetch('/api/admin/coupons');
-                const data = await res.json();
+                const res = await fetch('/api/coupons')
+                const data = await res.json()
                 if (data.success && data.data.length > 0) {
-                    // Find first active public coupon that's for new users or all users
-                    const now = new Date();
-                    const activeCoupon = data.data.find(c => {
-                        const expiresAt = new Date(c.expiresAt);
-                        return c.isPublic && (c.forNewUser || !c.forNewUser) && expiresAt > now;
-                    });
+                    const activeCoupon = data.data[0]
                     if (activeCoupon) {
-                        setCoupon(activeCoupon);
+                        setCoupon(activeCoupon)
                     } else {
-                        setIsOpen(false);
+                        setIsOpen(false)
                     }
                 } else {
-                    setIsOpen(false);
+                    setIsOpen(false)
                 }
             } catch (error) {
-                console.error('Failed to fetch coupon:', error);
-                setIsOpen(false);
+                console.error('Failed to fetch coupon:', error)
+                setIsOpen(false)
             }
-        };
-        fetchActiveCoupon();
-    }, []);
+        }
+        fetchActiveCoupon()
+    }, [])
 
     const handleClaim = () => {
         if (coupon?.code) {

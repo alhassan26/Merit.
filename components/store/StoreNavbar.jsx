@@ -22,7 +22,9 @@ const StoreNavbar = ({ storeInfo }) => {
                         >
                             <Menu size={20} aria-hidden="true" />
                         </button>
-                        <Logo size="lg" showTagline className="hidden lg:inline-flex" />
+                        <Link href="/" className="flex items-center gap-2">
+                            <Logo size="lg" showTagline className="hidden lg:inline-flex" />
+                        </Link>
                         <span className="hidden lg:inline-block px-3 py-1 text-xs font-semibold text-brand-700 bg-brand-100 rounded-full">
                             Seller Dashboard
                         </span>
@@ -70,10 +72,11 @@ const StoreNavbar = ({ storeInfo }) => {
                                             Orders
                                         </Link>
                                         <hr className="divider my-2" />
-                                        <Link href="/settings" className="flex items-center gap-3 px-4 py-2 text-sm text-neutral-600 hover:bg-neutral-50 hover:text-neutral-900">
-                                            <Settings size={16} aria-hidden="true" />
-                                            Settings
+                                        <Link href="/" className="flex items-center gap-3 px-4 py-2 text-sm text-brand-600 hover:bg-brand-50 hover:text-brand-800">
+                                            <HomeIcon size={16} aria-hidden="true" />
+                                            Back to Store
                                         </Link>
+                                        
                                         <button onClick={() => signOut({ callbackUrl: '/' })} className="flex items-center gap-3 px-4 py-2 text-sm text-error hover:bg-error/10 w-full text-left">
                                             <LogOut size={16} aria-hidden="true" />
                                             Sign Out

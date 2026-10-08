@@ -17,7 +17,10 @@ export default function StoreManageProducts() {
     const [storeId, setStoreId] = useState(null)
 
     const fetchProducts = async () => {
-        if (!storeId) return
+        if (!storeId) {
+            setLoading(false)
+            return
+        }
         try {
             const res = await fetch(`/api/products?storeId=${storeId}`)
             const data = await res.json()
@@ -27,6 +30,7 @@ export default function StoreManageProducts() {
                 toast.error(data.error || 'Failed to fetch products')
             }
         } catch (error) {
+            console.error('Fetch products error:', error)
             toast.error('Failed to fetch products')
         } finally {
             setLoading(false)
