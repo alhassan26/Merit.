@@ -1,9 +1,9 @@
 'use client'
-import { dummyAdminDashboardData } from "@/assets/assets"
 import Loading from "@/components/Loading"
 import OrdersAreaChart from "@/components/OrdersAreaChart"
 import { CircleDollarSignIcon, ShoppingBasketIcon, StoreIcon, TagsIcon } from "lucide-react"
 import { useEffect, useState } from "react"
+import toast from "react-hot-toast"
 
 export default function AdminDashboard() {
 
@@ -20,14 +20,22 @@ export default function AdminDashboard() {
 
     const dashboardCardsData = [
         { title: 'Total Products', value: dashboardData.products, icon: ShoppingBasketIcon },
-        { title: 'Total Revenue', value: currency + dashboardData.revenue, icon: CircleDollarSignIcon },
+        { title: 'Total Revenue', value: `${currency}${Number(dashboardData.revenue || 0).toFixed(2)}`, icon: CircleDollarSignIcon },
         { title: 'Total Orders', value: dashboardData.orders, icon: TagsIcon },
         { title: 'Total Stores', value: dashboardData.stores, icon: StoreIcon },
     ]
 
     const fetchDashboardData = async () => {
-        setDashboardData(dummyAdminDashboardData)
-        setLoading(false)
+        try {
+            const res = await fetch('/api/admin/stats')
+            const data = await res.json()
+            if (!data.success) throw new Error(data.error || 'Failed to load dashboard data')
+            setDashboardData(data.data)
+        } catch (error) {
+            toast.error(error.message || 'Failed to load dashboard data')
+        } finally {
+            setLoading(false)
+        }
     }
 
     useEffect(() => {
@@ -56,7 +64,11 @@ export default function AdminDashboard() {
             </div>
 
             {/* Area Chart */}
-            <OrdersAreaChart allOrders={dashboardData.allOrders} />
+            {dashboardData.allOrders.length > 0 ? (
+                <OrdersAreaChart allOrders={dashboardData.allOrders} />
+            ) : (
+                <p className="text-slate-400">No orders yet.</p>
+            )}
         </div>
     )
 }

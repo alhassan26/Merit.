@@ -1,5 +1,6 @@
 import prisma from '@/lib/prisma'
 import { NextResponse } from 'next/server'
+import { getSessionUser, isAdminUser } from '@/lib/admin'
 
 // GET all stores
 export async function GET() {
@@ -57,6 +58,15 @@ export async function POST(request: Request) {
         },
         { status: 400 }
       )
+    }
+
+    // A user may only create their own store.
+    const sessionUser = await getSessionUser()
+    if (!sessionUser) {
+      return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 })
+    }
+    if (sessionUser.id !== userId && !isAdminUser(sessionUser)) {
+      return NextResponse.json({ success: false, error: 'Forbidden' }, { status: 403 })
     }
 
     // Check if user exists

@@ -1,5 +1,6 @@
 import prisma from '@/lib/prisma'
 import { NextResponse } from 'next/server'
+import { getSessionUser, isAdminUser } from '@/lib/admin'
 
 // GET single store by ID
 export async function GET(
@@ -90,6 +91,20 @@ export async function PATCH(
       )
     }
 
+    // Only the store owner or an admin may update a store, and only admins may
+    // change the approval status / active flag.
+    const sessionUser = await getSessionUser()
+    const isAdmin = isAdminUser(sessionUser)
+    if (!sessionUser || (sessionUser.id !== existingStore.userId && !isAdmin)) {
+      return NextResponse.json({ success: false, error: 'Forbidden' }, { status: 403 })
+    }
+    if ((status !== undefined || isActive !== undefined) && !isAdmin) {
+      return NextResponse.json(
+        { success: false, error: 'Only admins can change a store status' },
+        { status: 403 }
+      )
+    }
+
     // Check username uniqueness if changing
     if (username && username !== existingStore.username) {
       const usernameExists = await prisma.store.findUnique({
@@ -118,8 +133,8 @@ export async function PATCH(
         ...(logo && { logo }),
         ...(description && { description }),
         ...(address && { address }),
-        ...(status && { status }),
-        ...(isActive !== undefined && { isActive })
+        ...(isAdmin && status && { status }),
+        ...(isAdmin && isActive !== undefined && { isActive })
       },
       include: {
         user: {

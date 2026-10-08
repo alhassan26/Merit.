@@ -1,34 +1,54 @@
 "use client"
 import { useEffect, useState } from "react"
+import { useSession } from "next-auth/react"
+import { useRouter } from "next/navigation"
 import Loading from "../Loading"
-import { dummyStoreData } from "@/assets/assets"
 import StoreNavbar from "./StoreNavbar"
 import StoreSidebar from "./StoreSidebar"
 
 const StoreLayout = ({ children }) => {
 
-    const [isSeller, setIsSeller] = useState(false)
-    const [loading, setLoading] = useState(true)
-    const [storeInfo, setStoreInfo] = useState(null)
+    const { data: session, status } = useSession()
+    const router = useRouter()
 
-    const fetchIsSeller = async () => {
-        setIsSeller(true)
-        setStoreInfo(dummyStoreData)
-        setLoading(false)
-    }
+    const [storeInfo, setStoreInfo] = useState(null)
+    const [state, setState] = useState("loading") // loading | ok | unauthorized
 
     useEffect(() => {
-        fetchIsSeller()
-    }, [])
+        if (status === 'loading') return
+        if (status === 'unauthenticated') {
+            router.replace('/login')
+            return
+        }
 
-    if (loading) return <Loading />
+        const fetchStore = async () => {
+            try {
+                const res = await fetch('/api/stores')
+                const data = await res.json()
+                const store = data.success && data.data.find((s) => s.userId === session.user.id)
+                if (store && store.status === 'approved') {
+                    setStoreInfo(store)
+                    setState('ok')
+                } else {
+                    setState('unauthorized')
+                }
+            } catch (error) {
+                setState('unauthorized')
+            }
+        }
 
-    if (!isSeller) {
+        if (status === 'authenticated') fetchStore()
+    }, [status, session, router])
+
+    if (state === 'loading') return <Loading />
+
+    if (state === 'unauthorized') {
         return (
             <div className="min-h-screen flex flex-col items-center justify-center text-center px-6">
                 <h1 className="text-2xl sm:text-4xl font-semibold text-neutral-500">You are not authorized to access this page</h1>
-                <a href="/" className="btn btn-primary mt-8 flex items-center gap-2">
-                    Go to home
+                <p className="text-neutral-400 mt-3">You need an approved store to open the seller dashboard.</p>
+                <a href="/create-store" className="btn btn-primary mt-8 flex items-center gap-2">
+                    Apply to become a seller
                 </a>
             </div>
         )

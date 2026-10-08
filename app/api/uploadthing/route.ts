@@ -1,7 +1,12 @@
 import { createRouteHandler } from "uploadthing/next"
 import { ourFileRouter } from "./core"
+import { getUploadThingToken } from "@/lib/uploadthing-token"
 
-// Export routes for Next App Router
+const token = getUploadThingToken()
+
+// Export routes for Next App Router. The token is built at runtime so both the
+// new UPLOADTHING_TOKEN and the legacy secret + app id keep working.
 export const { GET, POST } = createRouteHandler({
   router: ourFileRouter,
+  ...(token ? { config: { token } } : {}),
 })

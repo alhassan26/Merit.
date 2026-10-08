@@ -1,33 +1,35 @@
 import { withAuth } from "next-auth/middleware"
 import { NextResponse } from "next/server"
+import { isAdminEmail } from "@/lib/roles"
 
 export default withAuth(
   function middleware(req) {
-    // No specific middleware logic needed beyond NextAuth's session handling
-    // The JWT token will be validated by NextAuth's middleware
+    const { token } = req.nextauth
+    const isAdminPath = req.nextUrl.pathname.startsWith("/admin")
+    // token.role is set by the jwt callback and falls back to the ADMIN_EMAILS list.
+    const isAdmin = (token as any)?.role === "admin" || isAdminEmail(token?.email as string)
+
+    if (isAdminPath && !isAdmin) {
+      // Unauthenticated users go to login, signed-in non-admins go home.
+      const destination = token ? "/" : "/login"
+      return NextResponse.redirect(new URL(destination, req.url))
+    }
+
     return NextResponse.next()
   },
   {
     callbacks: {
-      authorized: ({ token, req }) => {
-        // Allow all requests through, let individual routes handle authorization
-        return true
-      },
+      // Let requests through to the middleware function above so we can make
+      // the admin decision ourselves.
+      authorized: () => true,
     },
   }
 )
 
-// Apply middleware to all routes except those that should be public
+// Apply middleware to all routes except static assets and UploadThing (which
+// authenticates its own requests).
 export const config = {
   matcher: [
-    /*
-     * Match all request paths except:
-     * - _next/static (static files)
-     * - _next/image (image optimization files)
-     * - favicon.ico (favicon file)
-     * - public folder
-     * - api/uploadthing (Uploadthing handles its own auth)
-     */
     "/((?!_next/static|_next/image|favicon.ico|.*\\.png$|.*\\.jpg$|.*\\.svg$|.*\\.ico$|api/uploadthing).*)",
   ],
 }

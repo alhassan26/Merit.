@@ -1,8 +1,9 @@
 'use client'
 import Link from "next/link"
+import { signOut } from "next-auth/react"
+import { LogOut } from "lucide-react"
 
-const AdminNavbar = () => {
-
+const AdminNavbar = ({ adminName = "Admin" }) => {
 
     return (
         <div className="flex items-center justify-between px-12 py-3 border-b border-slate-200 transition-all">
@@ -13,7 +14,14 @@ const AdminNavbar = () => {
                 </p>
             </Link>
             <div className="flex items-center gap-3">
-                <p>Hi, Admin</p>
+                <p className="text-slate-600 text-sm">Hi, <span className="font-medium">{adminName}</span></p>
+                <button
+                    onClick={() => signOut({ callbackUrl: '/' })}
+                    className="flex items-center gap-2 text-sm text-red-600 hover:text-red-800 hover:bg-red-50 px-3 py-1.5 rounded transition"
+                >
+                    <LogOut size={16} />
+                    Sign Out
+                </button>
             </div>
         </div>
     )

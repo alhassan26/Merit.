@@ -42,7 +42,7 @@ export default function Login() {
             if (isLogin) {
                 // Sign in with credentials
                 const result = await signIn('credentials', {
-                    email: formData.email,
+                    email: formData.email.trim().toLowerCase(),
                     password: formData.password,
                     redirect: false,
                 })
@@ -60,7 +60,8 @@ export default function Login() {
                     body: JSON.stringify({
                         id: `user-${Date.now()}`,
                         name: formData.name,
-                        email: formData.email,
+                        email: formData.email.trim().toLowerCase(),
+                        password: formData.password,
                         image: '',
                         cart: {}
                     })

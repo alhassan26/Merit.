@@ -1,7 +1,8 @@
 'use client'
 import Link from "next/link"
-import { Menu, LogOut, User, Bell, Settings } from "lucide-react"
+import { Menu, LogOut, User, Bell, Settings, HomeIcon, SquarePlus, SquarePen, LayoutList } from "lucide-react"
 import { useState } from "react"
+import { signOut } from "next-auth/react"
 import Logo from "@/components/Logo"
 
 const StoreNavbar = ({ storeInfo }) => {
@@ -82,7 +83,7 @@ const StoreNavbar = ({ storeInfo }) => {
                                             <Settings size={16} aria-hidden="true" />
                                             Settings
                                         </Link>
-                                        <button className="flex items-center gap-3 px-4 py-2 text-sm text-error hover:bg-error/10 w-full text-left">
+                                        <button onClick={() => signOut({ callbackUrl: '/' })} className="flex items-center gap-3 px-4 py-2 text-sm text-error hover:bg-error/10 w-full text-left">
                                             <LogOut size={16} aria-hidden="true" />
                                             Sign Out
                                         </button>

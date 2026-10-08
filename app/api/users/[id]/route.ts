@@ -1,21 +1,39 @@
 import prisma from '@/lib/prisma'
 import { NextResponse } from 'next/server'
+import { getSessionUser, isAdminUser } from '@/lib/admin'
 
-// GET single user by ID
+// Fields that are safe to return to the client.
+const publicUserSelect = {
+  id: true,
+  name: true,
+  email: true,
+  image: true,
+  role: true,
+  isPlus: true,
+  plusSince: true,
+  cart: true,
+  store: true,
+}
+
+// GET single user by ID (self or admin)
 export async function GET(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const id = (await params).id
+    const sessionUser = await getSessionUser()
+
+    if (!sessionUser || (sessionUser.id !== id && !isAdminUser(sessionUser))) {
+      return NextResponse.json({ success: false, error: 'Forbidden' }, { status: 403 })
+    }
+
     const user = await prisma.user.findUnique({
-      where: { id: (await params).id },
-      include: {
-        store: true,
-        Address: true,
+      where: { id },
+      select: {
+        ...publicUserSelect,
         buyerOrders: {
-          include: {
-            orderItems: true
-          }
+          include: { orderItems: true }
         },
         ratings: true,
         _count: {
@@ -54,39 +72,48 @@ export async function GET(
   }
 }
 
-// PATCH update user
+// PATCH update user (self or admin)
 export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const body = await request.json()
-    const { name, email, image, cart } = body
+    const id = (await params).id
+    const sessionUser = await getSessionUser()
+    const isAdmin = isAdminUser(sessionUser)
 
-    // Check if user exists
-    const existingUser = await prisma.user.findUnique({
-      where: { id: (await params).id }
-    })
-
-    if (!existingUser) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: 'User not found'
-        },
-        { status: 404 }
-      )
+    if (!sessionUser || (sessionUser.id !== id && !isAdmin)) {
+      return NextResponse.json({ success: false, error: 'Forbidden' }, { status: 403 })
     }
 
-    // Update user
+    const body = await request.json()
+    const { name, email, image, cart, isPlus, role } = body
+
+    const existingUser = await prisma.user.findUnique({ where: { id } })
+    if (!existingUser) {
+      return NextResponse.json({ success: false, error: 'User not found' }, { status: 404 })
+    }
+
+    // Only admins may change a user's role or someone else's email.
+    const data: Record<string, unknown> = {}
+    if (name !== undefined) data.name = String(name)
+    if (image !== undefined) data.image = String(image)
+    if (cart !== undefined) data.cart = cart
+    if (isPlus !== undefined) {
+      data.isPlus = Boolean(isPlus)
+      data.plusSince = Boolean(isPlus) ? existingUser.plusSince || new Date() : null
+    }
+    if (email !== undefined && (isAdmin || sessionUser.id === id)) {
+      data.email = String(email).trim().toLowerCase()
+    }
+    if (role !== undefined && isAdmin) {
+      data.role = role === 'admin' ? 'admin' : 'user'
+    }
+
     const user = await prisma.user.update({
-      where: { id: (await params).id },
-      data: {
-        ...(name && { name }),
-        ...(email && { email }),
-        ...(image !== undefined && { image }),
-        ...(cart !== undefined && { cart })
-      }
+      where: { id },
+      data,
+      select: publicUserSelect,
     })
 
     return NextResponse.json({
@@ -107,15 +134,21 @@ export async function PATCH(
   }
 }
 
-// DELETE user
+// DELETE user (admin only)
 export async function DELETE(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    // Check if user exists
+    const id = (await params).id
+    const sessionUser = await getSessionUser()
+
+    if (!isAdminUser(sessionUser)) {
+      return NextResponse.json({ success: false, error: 'Forbidden' }, { status: 403 })
+    }
+
     const user = await prisma.user.findUnique({
-      where: { id: (await params).id },
+      where: { id },
       include: {
         store: true,
         buyerOrders: true
@@ -123,16 +156,9 @@ export async function DELETE(
     })
 
     if (!user) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: 'User not found'
-        },
-        { status: 404 }
-      )
+      return NextResponse.json({ success: false, error: 'User not found' }, { status: 404 })
     }
 
-    // Check if user has a store
     if (user.store) {
       return NextResponse.json(
         {
@@ -143,10 +169,18 @@ export async function DELETE(
       )
     }
 
+    if (user.buyerOrders.length > 0) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: 'Cannot delete a user with orders.'
+        },
+        { status: 400 }
+      )
+    }
+
     // Delete user (cascades to addresses and ratings due to schema)
-    await prisma.user.delete({
-      where: { id: (await params).id }
-    })
+    await prisma.user.delete({ where: { id } })
 
     return NextResponse.json({
       success: true,
