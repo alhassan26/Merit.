@@ -1,6 +1,6 @@
 'use client'
 
-import { Search, ShoppingCart, Menu, X, User, LogIn, LogOut, Settings, Bell } from "lucide-react";
+import { Search, ShoppingCart, Menu, X, User, LogIn, LogOut, Settings, Bell, ShieldCheckIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import { useState, useEffect } from "react";
@@ -176,6 +176,16 @@ const Navbar = () => {
                                                 <Settings size={16} aria-hidden="true" />
                                                 Become a Seller
                                             </Link>
+                                            {session?.user?.role === 'admin' && (
+                                                <Link
+                                                    href="/admin"
+                                                    className="flex items-center gap-3 px-4 py-2 text-sm text-neutral-600 hover:bg-neutral-50 hover:text-neutral-900"
+                                                    onClick={() => setUserMenuOpen(false)}
+                                                >
+                                                    <ShieldCheckIcon size={16} aria-hidden="true" />
+                                                    Admin Dashboard
+                                                </Link>
+                                            )}
                                             <hr className="divider my-2" />
                                             <button
                                                 onClick={() => signOut({ callbackUrl: '/' })}
@@ -310,6 +320,16 @@ const Navbar = () => {
                                         <Settings size={16} aria-hidden="true" />
                                         <span>Become a Seller</span>
                                     </Link>
+                                    {session?.user?.role === 'admin' && (
+                                        <Link
+                                            href="/admin"
+                                            onClick={() => setMobileMenuOpen(false)}
+                                            className="btn btn-secondary btn-md w-full justify-center gap-2"
+                                        >
+                                            <ShieldCheckIcon size={16} aria-hidden="true" />
+                                            <span>Admin Dashboard</span>
+                                        </Link>
+                                    )}
                                     <button
                                         onClick={() => signOut({ callbackUrl: '/' })}
                                         className="btn btn-error btn-md w-full justify-center"

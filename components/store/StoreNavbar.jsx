@@ -1,6 +1,6 @@
 'use client'
 import Link from "next/link"
-import { Menu, LogOut, User, Bell, Settings, HomeIcon, SquarePlus, SquarePen, LayoutList } from "lucide-react"
+import { Menu, LogOut, User, Settings, HomeIcon, SquarePlus, SquarePen, LayoutList } from "lucide-react"
 import { useState } from "react"
 import { signOut } from "next-auth/react"
 import Logo from "@/components/Logo"
@@ -30,15 +30,6 @@ const StoreNavbar = ({ storeInfo }) => {
 
                     {/* Right Actions */}
                     <div className="flex items-center gap-2">
-                        {/* Notifications */}
-                        <button
-                            className="relative p-2 text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100 rounded-lg transition-colors"
-                            aria-label="Notifications"
-                        >
-                            <Bell size={20} aria-hidden="true" />
-                            <span className="absolute top-1 right-1 w-2 h-2 bg-error rounded-full" />
-                        </button>
-
                         {/* User Menu */}
                         <div className="relative">
                             <button
