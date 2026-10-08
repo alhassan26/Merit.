@@ -1,6 +1,6 @@
 'use client'
 
-import { Search, ShoppingCart, Menu, X, User, LogIn, LogOut, Settings, Bell, ShieldCheckIcon } from "lucide-react";
+import { Search, ShoppingCart, Menu, X, User, LogIn, LogOut, Settings, Bell, ShieldCheckIcon, LayoutList } from "lucide-react";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import { useState, useEffect } from "react";
@@ -18,8 +18,34 @@ const Navbar = () => {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [searchOpen, setSearchOpen] = useState(false);
     const [userMenuOpen, setUserMenuOpen] = useState(false);
+    const [hasStore, setHasStore] = useState(false);
+    const [storeCheckLoading, setStoreCheckLoading] = useState(true);
 
     const cartCount = useSelector(state => state.cart.total);
+
+    // Check if user has a store
+    useEffect(() => {
+        if (status === 'authenticated' && session?.user?.id) {
+            const checkStore = async () => {
+                try {
+                    const res = await fetch('/api/stores');
+                    const data = await res.json();
+                    if (data.success) {
+                        const store = data.data.find((s) => s.userId === session.user.id && s.status === 'approved');
+                        setHasStore(!!store);
+                    }
+                } catch (error) {
+                    console.error('Failed to check store:', error);
+                } finally {
+                    setStoreCheckLoading(false);
+                }
+            };
+            checkStore();
+        } else if (status === 'unauthenticated') {
+            setHasStore(false);
+            setStoreCheckLoading(false);
+        }
+    }, [status, session]);
 
     const handleSearch = (e) => {
         e.preventDefault();
@@ -169,12 +195,21 @@ const Navbar = () => {
                                                 My Orders
                                             </Link>
                                             <Link
-                                                href="/create-store"
+                                                href={hasStore ? '/store' : '/create-store'}
                                                 className="flex items-center gap-3 px-4 py-2 text-sm text-neutral-600 hover:bg-neutral-50 hover:text-neutral-900"
                                                 onClick={() => setUserMenuOpen(false)}
                                             >
-                                                <Settings size={16} aria-hidden="true" />
-                                                Become a Seller
+                                                {hasStore ? (
+                                                    <>
+                                                        <LayoutList size={16} aria-hidden="true" />
+                                                        Go to your store
+                                                    </>
+                                                ) : (
+                                                    <>
+                                                        <Settings size={16} aria-hidden="true" />
+                                                        Become a Seller
+                                                    </>
+                                                )}
                                             </Link>
                                             {session?.user?.role === 'admin' && (
                                                 <Link
@@ -313,12 +348,21 @@ const Navbar = () => {
                                         <span>My Orders</span>
                                     </Link>
                                     <Link
-                                        href="/create-store"
+                                        href={hasStore ? '/store' : '/create-store'}
                                         onClick={() => setMobileMenuOpen(false)}
-                                        className="btn btn-secondary btn-md w-full justify-center"
+                                        className="btn btn-secondary btn-md w-full justify-center gap-2"
                                     >
-                                        <Settings size={16} aria-hidden="true" />
-                                        <span>Become a Seller</span>
+                                        {hasStore ? (
+                                            <>
+                                                <LayoutList size={16} aria-hidden="true" />
+                                                <span>Go to your store</span>
+                                            </>
+                                        ) : (
+                                            <>
+                                                <Settings size={16} aria-hidden="true" />
+                                                <span>Become a Seller</span>
+                                            </>
+                                        )}
                                     </Link>
                                     {session?.user?.role === 'admin' && (
                                         <Link

@@ -47,7 +47,7 @@ const StoreLayout = ({ children }) => {
             <div className="min-h-screen flex flex-col items-center justify-center text-center px-6">
                 <h1 className="text-2xl sm:text-4xl font-semibold text-neutral-500">You are not authorized to access this page</h1>
                 <p className="text-neutral-400 mt-3">You need an approved store to open the seller dashboard.</p>
-                <a href="/create-store" className="btn btn-primary mt-8 flex items-center gap-2">
+                <a href="/create-store" className="btn btn-primary mt-8 flex items-center gap-2 p-2">
                     Apply to become a seller
                 </a>
             </div>

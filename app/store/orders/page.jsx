@@ -1,24 +1,73 @@
 'use client'
 import { useEffect, useState } from "react"
 import Loading from "@/components/Loading"
-import { orderDummyData } from "@/assets/assets"
+import { useSession } from "next-auth/react"
+import { useRouter } from "next/navigation"
+import toast from "react-hot-toast"
+import { format } from "date-fns"
 
 export default function StoreOrders() {
+    const { data: session, status: authStatus } = useSession()
+    const router = useRouter()
+
     const [orders, setOrders] = useState([])
     const [loading, setLoading] = useState(true)
     const [selectedOrder, setSelectedOrder] = useState(null)
     const [isModalOpen, setIsModalOpen] = useState(false)
-
+    const [storeId, setStoreId] = useState(null)
 
     const fetchOrders = async () => {
-       setOrders(orderDummyData)
-       setLoading(false)
+        if (!storeId) return
+        try {
+            const res = await fetch(`/api/orders?storeId=${storeId}`)
+            const data = await res.json()
+            if (data.success) {
+                setOrders(data.data)
+            } else {
+                toast.error(data.error || 'Failed to fetch orders')
+            }
+        } catch (error) {
+            toast.error('Failed to fetch orders')
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    const fetchStore = async () => {
+        try {
+            const res = await fetch('/api/stores')
+            const data = await res.json()
+            if (data.success) {
+                const store = data.data.find((s) => s.userId === session.user.id && s.status === 'approved')
+                if (store) {
+                    setStoreId(store.id)
+                } else {
+                    router.push('/create-store')
+                }
+            }
+        } catch (error) {
+            console.error('Failed to fetch store:', error)
+            router.push('/create-store')
+        }
     }
 
     const updateOrderStatus = async (orderId, status) => {
-        // Logic to update the status of an order
-
-
+        try {
+            const res = await fetch(`/api/orders/${orderId}`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status })
+            })
+            const data = await res.json()
+            if (!data.success) throw new Error(data.error || 'Failed to update order')
+            setOrders(prev => prev.map(o => o.id === orderId ? { ...o, status } : o))
+            if (selectedOrder?.id === orderId) {
+                setSelectedOrder({ ...selectedOrder, status })
+            }
+            return 'Order status updated'
+        } catch (error) {
+            throw new Error(error.message || 'Failed to update order status')
+        }
     }
 
     const openModal = (order) => {
@@ -32,8 +81,12 @@ export default function StoreOrders() {
     }
 
     useEffect(() => {
-        fetchOrders()
-    }, [])
+        if (authStatus === 'unauthenticated') {
+            router.push('/login')
+        } else if (authStatus === 'authenticated') {
+            fetchStore().then(() => fetchOrders())
+        }
+    }, [authStatus])
 
     if (loading) return <Loading />
 
@@ -41,7 +94,7 @@ export default function StoreOrders() {
         <>
             <h1 className="text-2xl text-slate-500 mb-5">Store <span className="text-slate-800 font-medium">Orders</span></h1>
             {orders.length === 0 ? (
-                <p>No orders found</p>
+                <p className="text-slate-500">No orders found</p>
             ) : (
                 <div className="overflow-x-auto max-w-4xl rounded-md shadow border border-gray-200">
                     <table className="w-full text-sm text-left text-gray-600">
@@ -63,7 +116,7 @@ export default function StoreOrders() {
                                         {index + 1}
                                     </td>
                                     <td className="px-4 py-3">{order.user?.name}</td>
-                                    <td className="px-4 py-3 font-medium text-slate-800">${order.total}</td>
+                                    <td className="px-4 py-3 font-medium text-slate-800">{order.total ? order.total.toLocaleString() : '0'}</td>
                                     <td className="px-4 py-3">{order.paymentMethod}</td>
                                     <td className="px-4 py-3">
                                         {order.isCouponUsed ? (
@@ -77,7 +130,7 @@ export default function StoreOrders() {
                                     <td className="px-4 py-3" onClick={(e) => { e.stopPropagation() }}>
                                         <select
                                             value={order.status}
-                                            onChange={e => updateOrderStatus(order.id, e.target.value)}
+                                            onChange={e => toast.promise(updateOrderStatus(order.id, e.target.value), { loading: "Updating..." })}
                                             className="border-gray-300 rounded-md text-sm focus:ring focus:ring-blue-200"
                                         >
                                             <option value="ORDER_PLACED">ORDER_PLACED</option>
@@ -87,7 +140,7 @@ export default function StoreOrders() {
                                         </select>
                                     </td>
                                     <td className="px-4 py-3 text-gray-500">
-                                        {new Date(order.createdAt).toLocaleString()}
+                                        {format(new Date(order.createdAt), 'MMM d, yyyy HH:mm')}
                                     </td>
                                 </tr>
                             ))}
@@ -117,11 +170,11 @@ export default function StoreOrders() {
                         <div className="mb-4">
                             <h3 className="font-semibold mb-2">Products</h3>
                             <div className="space-y-2">
-                                {selectedOrder.orderItems.map((item, i) => (
+                                {selectedOrder.orderItems?.map((item, i) => (
                                     <div key={i} className="flex items-center gap-4 border border-slate-100 shadow rounded p-2">
                                         <img
-                                            src={item.product.images?.[0].src || item.product.images?.[0]}
-                                            alt={item.product?.name}
+                                            src={item.product?.images?.[0] || ''}
+                                            alt={item.product?.name || ''}
                                             className="w-16 h-16 object-cover rounded"
                                         />
                                         <div className="flex-1">
@@ -139,10 +192,10 @@ export default function StoreOrders() {
                             <p><span className="text-green-700">Payment Method:</span> {selectedOrder.paymentMethod}</p>
                             <p><span className="text-green-700">Paid:</span> {selectedOrder.isPaid ? "Yes" : "No"}</p>
                             {selectedOrder.isCouponUsed && (
-                                <p><span className="text-green-700">Coupon:</span> {selectedOrder.coupon.code} ({selectedOrder.coupon.discount}% off)</p>
+                                <p><span className="text-green-700">Coupon:</span> {selectedOrder.coupon?.code} ({selectedOrder.coupon?.discount}% off)</p>
                             )}
                             <p><span className="text-green-700">Status:</span> {selectedOrder.status}</p>
-                            <p><span className="text-green-700">Order Date:</span> {new Date(selectedOrder.createdAt).toLocaleString()}</p>
+                            <p><span className="text-green-700">Order Date:</span> {format(new Date(selectedOrder.createdAt), 'MMM d, yyyy HH:mm')}</p>
                         </div>
 
                         {/* Actions */}

@@ -1,12 +1,62 @@
 'use client'
 import { assets } from '@/assets/assets'
-import { ArrowRight, ChevronRight } from 'lucide-react'
+import { ArrowRight, ChevronRight, Settings, LayoutList } from 'lucide-react'
 import Image from 'next/image'
 import React from 'react'
 import CategoriesMarquee from './CategoriesMarquee'
+import { useSession } from 'next-auth/react'
 
 const Hero = () => {
     const currency = process.env.NEXT_PUBLIC_CURRENCY_SYMBOL || '$'
+    const { data: session, status } = useSession()
+    const [hasStore, setHasStore] = React.useState(false)
+    const [storeCheckLoading, setStoreCheckLoading] = React.useState(true)
+
+    React.useEffect(() => {
+        if (status === 'authenticated' && session?.user?.id) {
+            const checkStore = async () => {
+                try {
+                    const res = await fetch('/api/stores')
+                    const data = await res.json()
+                    if (data.success) {
+                        const store = data.data.find((s) => s.userId === session.user.id && s.status === 'approved')
+                        setHasStore(!!store)
+                    }
+                } catch (error) {
+                    console.error('Failed to check store:', error)
+                } finally {
+                    setStoreCheckLoading(false)
+                }
+            }
+            checkStore()
+        } else {
+            setStoreCheckLoading(false)
+        }
+    }, [status, session])
+
+    // Don't render the sell button while checking
+    if (storeCheckLoading) {
+        return (
+            <section className="relative py-12 md:py-20 lg:py-28 mt-[-90] mb-[-100]">
+                <div className="container">
+                    <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+                        <div className="lg:col-span-7 relative">
+                            <div className="relative bg-neutral-900 rounded-3xl overflow-hidden animate-slide-up">
+                                <div className="relative z-10 px-6 md:px-10 py-10 md:py-16 lg:py-20">
+                                    <div className="animate-pulse space-y-6">
+                                        <div className="h-4 bg-white/10 rounded w-1/4"></div>
+                                        <div className="h-8 bg-white/10 rounded w-3/4"></div>
+                                        <div className="h-6 bg-white/10 rounded w-1/2"></div>
+                                        <div className="h-12 bg-white/10 rounded w-2/3 mt-8"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        )
+    }
 
     return (
         <section className="relative py-12 md:py-20 lg:py-28 mt-[-90] mb-[-100]">
@@ -40,9 +90,17 @@ const Hero = () => {
                                         Shop Now
                                         <ArrowRight size={18} aria-hidden="true" />
                                     </a>
-                                    <a href="/create-store" className="btn btn-lg bg-white/10 text-white border border-white/20 hover:bg-white/20">
-                                        Sell on Merit
-                                    </a>
+                                    {hasStore ? (
+                                        <a href="/store" className="btn btn-lg bg-white/10 text-white border border-white/20 hover:bg-white/20">
+                                            <LayoutList size={18} aria-hidden="true" />
+                                            Go to your store
+                                        </a>
+                                    ) : (
+                                        <a href="/create-store" className="btn btn-lg bg-white/10 text-white border border-white/20 hover:bg-white/20">
+                                            <Settings size={18} aria-hidden="true" />
+                                            Sell on Merit
+                                        </a>
+                                    )}
                                 </div>
 
                                 {/* Trust Indicators */}
