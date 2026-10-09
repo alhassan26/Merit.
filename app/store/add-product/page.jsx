@@ -36,9 +36,9 @@ export default function StoreAddProduct() {
         try {
             const res = await fetch('/api/stores')
             const data = await res.json()
-            const myStore = data.success && data.data.find((s) => s.userId === session.user.id)
+            const myStore = data.success && data.data.find((s) => s.userId === session.user.id && s.status === 'approved')
             if (!myStore) {
-                toast.error('Please create a store first')
+                toast.error('You need an approved store to add products')
                 router.push('/create-store')
                 return
             }
@@ -61,6 +61,10 @@ export default function StoreAddProduct() {
     const onSubmitHandler = async (e) => {
         e.preventDefault()
         if (loading) return
+        if (!store || store.status !== 'approved') {
+            toast.error('Your store must be approved to add products')
+            return
+        }
         if (imageUrls.length === 0) throw new Error('Please upload at least one product image first')
         setLoading(true)
         try {

@@ -16,14 +16,15 @@ export default function StoreOrders() {
     const [isModalOpen, setIsModalOpen] = useState(false)
     const [storeId, setStoreId] = useState(null)
 
-    const fetchOrders = async () => {
-        if (!storeId) {
+    const fetchOrders = async (storeIdToUse) => {
+        if (!storeIdToUse) {
             setLoading(false)
             return
         }
         try {
-            const res = await fetch(`/api/orders?storeId=${storeId}`)
+            const res = await fetch(`/api/orders?storeId=${storeIdToUse}`)
             const data = await res.json()
+            console.log('Orders API response:', data) // Debug
             if (data.success) {
                 setOrders(data.data)
             } else {
@@ -41,11 +42,14 @@ export default function StoreOrders() {
         try {
             const res = await fetch('/api/stores')
             const data = await res.json()
+            console.log('Stores API response:', data) // Debug
             if (data.success) {
                 const store = data.data.find((s) => s.userId === session.user.id && s.status === 'approved')
                 if (store) {
                     setStoreId(store.id)
+                    console.log('Found store:', store.id, store.name) // Debug
                 } else {
+                    console.log('No approved store found for user:', session.user.id) // Debug
                     router.push('/create-store')
                 }
             }
@@ -84,13 +88,21 @@ export default function StoreOrders() {
         setIsModalOpen(false)
     }
 
+    // Fetch store on auth
     useEffect(() => {
         if (authStatus === 'unauthenticated') {
             router.push('/login')
         } else if (authStatus === 'authenticated') {
-            fetchStore().then(() => fetchOrders())
+            fetchStore()
         }
     }, [authStatus])
+
+    // Fetch orders when storeId is available
+    useEffect(() => {
+        if (storeId) {
+            fetchOrders(storeId)
+        }
+    }, [storeId])
 
     if (loading) return <Loading />
 

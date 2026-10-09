@@ -16,14 +16,15 @@ export default function StoreManageProducts() {
     const [products, setProducts] = useState([])
     const [storeId, setStoreId] = useState(null)
 
-    const fetchProducts = async () => {
-        if (!storeId) {
+    const fetchProducts = async (storeIdToUse) => {
+        if (!storeIdToUse) {
             setLoading(false)
             return
         }
         try {
-            const res = await fetch(`/api/products?storeId=${storeId}`)
+            const res = await fetch(`/api/products?storeId=${storeIdToUse}`)
             const data = await res.json()
+            console.log('Products API response:', data) // Debug
             if (data.success) {
                 setProducts(data.data)
             } else {
@@ -41,11 +42,14 @@ export default function StoreManageProducts() {
         try {
             const res = await fetch('/api/stores')
             const data = await res.json()
+            console.log('Stores API response:', data) // Debug
             if (data.success) {
                 const store = data.data.find((s) => s.userId === session.user.id && s.status === 'approved')
                 if (store) {
                     setStoreId(store.id)
+                    console.log('Found store:', store.id, store.name) // Debug
                 } else {
+                    console.log('No approved store found for user:', session.user.id) // Debug
                     router.push('/create-store')
                 }
             }
@@ -71,13 +75,21 @@ export default function StoreManageProducts() {
         }
     }
 
+    // Fetch store on auth
     useEffect(() => {
         if (authStatus === 'unauthenticated') {
             router.push('/login')
         } else if (authStatus === 'authenticated') {
-            fetchStore().then(() => fetchProducts())
+            fetchStore()
         }
     }, [authStatus])
+
+    // Fetch products when storeId is available
+    useEffect(() => {
+        if (storeId) {
+            fetchProducts(storeId)
+        }
+    }, [storeId])
 
     if (loading) return <Loading />
 
