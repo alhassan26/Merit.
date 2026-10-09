@@ -1,18 +1,25 @@
 'use client'
 import { Plus, Pen, X, Check, ShieldCheck, Truck, RotateCcw } from 'lucide-react'
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import AddressModal from './AddressModal'
 import { useSelector } from 'react-redux'
+import { useDispatch } from 'react-redux'
+import { clearCart } from '@/lib/features/cart/cartSlice'
+import { fetchAddresses } from '@/lib/features/address/addressSlice'
 import toast from 'react-hot-toast'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import { useSession } from 'next-auth/react'
 
 const OrderSummary = ({ totalPrice, items }) => {
     const currency = process.env.NEXT_PUBLIC_CURRENCY_SYMBOL || '$'
 
     const router = useRouter()
+    const dispatch = useDispatch()
+    const { data: session } = useSession()
 
     const addressList = useSelector(state => state.address.list)
+    const addressLoading = useSelector(state => state.address.loading)
 
     const [paymentMethod, setPaymentMethod] = useState('COD')
     const [selectedAddress, setSelectedAddress] = useState(null)
@@ -20,6 +27,13 @@ const OrderSummary = ({ totalPrice, items }) => {
     const [couponCodeInput, setCouponCodeInput] = useState('')
     const [coupon, setCoupon] = useState(null)
     const [isPlacingOrder, setIsPlacingOrder] = useState(false)
+
+    // Fetch addresses on mount
+    React.useEffect(() => {
+        if (session?.user) {
+            dispatch(fetchAddresses())
+        }
+    }, [dispatch, session])
 
     const handleCouponCode = async (event) => {
         event.preventDefault()
@@ -45,13 +59,73 @@ const OrderSummary = ({ totalPrice, items }) => {
             toast.error('Please select a delivery address')
             return
         }
+        if (!session?.user) {
+            toast.error('Please sign in to place an order')
+            router.push('/login')
+            return
+        }
 
         setIsPlacingOrder(true)
-        // Simulate order placement
-        await new Promise(resolve => setTimeout(resolve, 1500))
-        toast.success('Order placed successfully!')
-        router.push('/orders')
-        setIsPlacingOrder(false)
+        try {
+            // Prepare order items
+            const orderItems = items.map(item => ({
+                productId: item.id,
+                quantity: item.quantity,
+                price: item.price
+            }))
+
+            // Calculate totals
+            const subtotal = totalPrice
+            const shipping = 0
+            const discount = coupon ? (coupon.discount / 100 * subtotal) : 0
+            const grandTotal = subtotal + shipping - discount
+
+            // Get storeId from first item (all items should be from same store)
+            const storeId = items[0]?.storeId
+            if (!storeId) {
+                throw new Error('Unable to determine store. Please try again.')
+            }
+
+            // Prepare coupon data
+            const couponData = coupon ? {
+                code: coupon.code,
+                discount: coupon.discount,
+                description: coupon.description
+            } : {}
+
+            // Call API to create order
+            const res = await fetch('/api/orders', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    total: grandTotal,
+                    userId: session.user.id,
+                    storeId,
+                    addressId: selectedAddress.id,
+                    isPaid: paymentMethod !== 'COD',
+                    paymentMethod,
+                    isCouponUsed: !!coupon,
+                    coupon: couponData,
+                    orderItems
+                })
+            })
+
+            const data = await res.json()
+
+            if (!data.success) {
+                throw new Error(data.error || 'Failed to place order')
+            }
+
+            // Clear cart on success
+            dispatch(clearCart())
+            toast.success('Order placed successfully!')
+            router.push('/orders')
+        } catch (error) {
+            console.error('Order placement error:', error)
+            toast.error(error.message || 'Failed to place order')
+        } finally {
+            setIsPlacingOrder(false)
+        }
     }
 
     const subtotal = totalPrice
@@ -127,12 +201,16 @@ const OrderSummary = ({ totalPrice, items }) => {
                                 <label className="block text-sm font-medium text-neutral-700 mb-2">Select saved address</label>
                                 <select
                                     className="input"
-                                    onChange={(e) => setSelectedAddress(addressList[e.target.value])}
+                                    onChange={(e) => {
+                                        const addressId = e.target.value
+                                        const address = addressList.find(a => a.id === addressId)
+                                        setSelectedAddress(address)
+                                    }}
                                     defaultValue=""
                                 >
                                     <option value="">Choose an address...</option>
-                                    {addressList.map((address, index) => (
-                                        <option key={index} value={index}>
+                                    {addressList.map((address) => (
+                                        <option key={address.id} value={address.id}>
                                             {address.name} - {address.city}, {address.state} {address.zip}
                                         </option>
                                     ))}

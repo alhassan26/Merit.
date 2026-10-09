@@ -3,22 +3,32 @@ import Counter from "@/components/Counter"
 import OrderSummary from "@/components/OrderSummary"
 import PageTitle from "@/components/PageTitle"
 import { deleteItemFromCart } from "@/lib/features/cart/cartSlice"
+import { fetchAddresses } from "@/lib/features/address/addressSlice"
 import { Trash2, ArrowLeft } from "lucide-react"
 import Image from "next/image"
 import { useEffect, useState } from "react"
 import { useDispatch, useSelector } from "react-redux"
 import Link from "next/link"
+import { useSession } from "next-auth/react"
 
 export default function Cart() {
     const currency = process.env.NEXT_PUBLIC_CURRENCY_SYMBOL || '$'
 
     const { cartItems } = useSelector(state => state.cart)
     const products = useSelector(state => state.product.list)
+    const { data: session } = useSession()
 
     const dispatch = useDispatch()
 
     const [cartArray, setCartArray] = useState([])
     const [totalPrice, setTotalPrice] = useState(0)
+
+    // Fetch addresses on mount
+    useEffect(() => {
+        if (session?.user) {
+            dispatch(fetchAddresses())
+        }
+    }, [dispatch, session])
 
     const createCartArray = () => {
         setTotalPrice(0)

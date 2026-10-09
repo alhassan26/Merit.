@@ -1,9 +1,12 @@
 'use client'
 import { X } from "lucide-react"
 import { useState } from "react"
+import { useDispatch } from "react-redux"
 import { toast } from "react-hot-toast"
+import { addAddress } from "@/lib/features/address/addressSlice"
 
 const AddressModal = ({ setShowAddressModal }) => {
+    const dispatch = useDispatch()
     const [address, setAddress] = useState({
         name: '',
         email: '',
@@ -28,12 +31,26 @@ const AddressModal = ({ setShowAddressModal }) => {
         e.preventDefault()
         setIsSubmitting(true)
 
-        // Simulate API call
-        await new Promise(resolve => setTimeout(resolve, 1000))
-
-        toast.success('Address saved!')
-        setShowAddressModal(false)
-        setIsSubmitting(false)
+        try {
+            const result = await dispatch(addAddress(address)).unwrap()
+            toast.success('Address saved!')
+            setShowAddressModal(false)
+            // Reset form
+            setAddress({
+                name: '',
+                email: '',
+                street: '',
+                city: '',
+                state: '',
+                zip: '',
+                country: '',
+                phone: ''
+            })
+        } catch (error) {
+            toast.error(error || 'Failed to save address')
+        } finally {
+            setIsSubmitting(false)
+        }
     }
 
     return (

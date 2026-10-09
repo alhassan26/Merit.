@@ -13,6 +13,23 @@ const OrderItem = ({ order }) => {
 
     const { ratings } = useSelector(state => state.rating);
 
+    const getStatusBadge = (status) => {
+        switch (status) {
+            case 'ORDER_PLACED':
+                return { label: 'Order Placed', className: 'text-slate-500 bg-slate-100' };
+            case 'PROCESSING':
+                return { label: 'Processing', className: 'text-yellow-500 bg-yellow-100' };
+            case 'SHIPPED':
+                return { label: 'Shipped', className: 'text-blue-500 bg-blue-100' };
+            case 'DELIVERED':
+                return { label: 'Delivered', className: 'text-green-500 bg-green-100' };
+            default:
+                return { label: status, className: 'text-slate-500 bg-slate-100' };
+        }
+    };
+
+    const canRate = order.status === 'DELIVERED';
+
     return (
         <>
             <tr className="text-sm">
@@ -23,7 +40,7 @@ const OrderItem = ({ order }) => {
                                 <div className="w-20 aspect-square bg-slate-100 flex items-center justify-center rounded-md">
                                     <Image
                                         className="h-14 w-auto"
-                                        src={item.product.images[0]}
+                                        src={item.product.images?.[0] || ''}
                                         alt="product_img"
                                         width={50}
                                         height={50}
@@ -36,8 +53,9 @@ const OrderItem = ({ order }) => {
                                     <div>
                                         {ratings.find(rating => order.id === rating.orderId && item.product.id === rating.productId)
                                             ? <Rating value={ratings.find(rating => order.id === rating.orderId && item.product.id === rating.productId).rating} />
-                                            : <button onClick={() => setRatingModal({ orderId: order.id, productId: item.product.id })} className={`text-green-500 hover:bg-green-50 transition ${order.status !== "DELIVERED" && 'hidden'}`}>Rate Product</button>
-                                        }</div>
+                                            : canRate && <button onClick={() => setRatingModal({ orderId: order.id, productId: item.product.id })} className="text-green-500 hover:bg-green-50 transition">Rate Product</button>
+                                        }
+                                    </div>
                                     {ratingModal && <RatingModal ratingModal={ratingModal} setRatingModal={setRatingModal} />}
                                 </div>
                             </div>
@@ -45,39 +63,42 @@ const OrderItem = ({ order }) => {
                     </div>
                 </td>
 
-                <td className="text-center max-md:hidden">{currency}{order.total}</td>
+                <td className="text-center max-md:hidden">{currency}{order.total?.toLocaleString() || '0'}</td>
 
                 <td className="text-left max-md:hidden">
-                    <p>{order.address.name}, {order.address.street},</p>
-                    <p>{order.address.city}, {order.address.state}, {order.address.zip}, {order.address.country},</p>
-                    <p>{order.address.phone}</p>
+                    <p>{order.address?.name}, {order.address?.street},</p>
+                    <p>{order.address?.city}, {order.address?.state}, {order.address?.zip}, {order.address?.country},</p>
+                    <p>{order.address?.phone}</p>
                 </td>
 
                 <td className="text-left space-y-2 text-sm max-md:hidden">
-                    <div
-                        className={`flex items-center justify-center gap-1 rounded-full p-1 ${order.status === 'confirmed'
-                            ? 'text-yellow-500 bg-yellow-100'
-                            : order.status === 'delivered'
-                                ? 'text-green-500 bg-green-100'
-                                : 'text-slate-500 bg-slate-100'
-                            }`}
-                    >
-                        <DotIcon size={10} className="scale-250" />
-                        {order.status.split('_').join(' ').toLowerCase()}
-                    </div>
+                    {(() => {
+                        const { label, className } = getStatusBadge(order.status);
+                        return (
+                            <div className={`flex items-center justify-center gap-1 rounded-full p-1 ${className}`}>
+                                <DotIcon size={10} className="scale-250" />
+                                {label}
+                            </div>
+                        );
+                    })()}
                 </td>
             </tr>
             {/* Mobile */}
             <tr className="md:hidden">
                 <td colSpan={5}>
-                    <p>{order.address.name}, {order.address.street}</p>
-                    <p>{order.address.city}, {order.address.state}, {order.address.zip}, {order.address.country}</p>
-                    <p>{order.address.phone}</p>
+                    <p>{order.address?.name}, {order.address?.street}</p>
+                    <p>{order.address?.city}, {order.address?.state}, {order.address?.zip}, {order.address?.country}</p>
+                    <p>{order.address?.phone}</p>
                     <br />
                     <div className="flex items-center">
-                        <span className='text-center mx-auto px-6 py-1.5 rounded bg-green-100 text-green-700' >
-                            {order.status.replace(/_/g, ' ').toLowerCase()}
-                        </span>
+                        {(() => {
+                            const { label, className } = getStatusBadge(order.status);
+                            return (
+                                <span className={`text-center mx-auto px-6 py-1.5 rounded ${className}`}>
+                                    {label}
+                                </span>
+                            );
+                        })()}
                     </div>
                 </td>
             </tr>
