@@ -20,7 +20,7 @@ const ProductDescription = ({ product }) => {
     return (
         <div className="space-y-12" role="tablist" aria-label="Product details">
             {/* Tabs */}
-            <div className="flex border-b border-neutral-200" role="tablist">
+            <div className="flex border-b space-x-4 border-neutral-200" role="tablist">
                 {['Description', 'Reviews', 'Specs'].map((tab) => (
                     <button
                         key={tab}
@@ -29,7 +29,7 @@ const ProductDescription = ({ product }) => {
                         aria-controls={`panel-${tab.toLowerCase()}`}
                         id={`tab-${tab.toLowerCase()}`}
                         onClick={() => setSelectedTab(tab)}
-                        className={`px-1 pb-4 text-sm font-medium transition-colors duration-fast border-b-2 -mb-px ${
+                        className={`px-1 pb-4 text-sm font-medium transition-colors duration-fast  -mb-px ${
                             tab === selectedTab
                                 ? 'border-brand-500 text-brand-600'
                                 : 'text-neutral-400 hover:text-neutral-600'
