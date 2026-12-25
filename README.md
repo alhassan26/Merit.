@@ -104,6 +104,4 @@ public/           # Static assets
 - Set all `.env.example` variables in your hosting provider
 - Run `npx prisma migrate deploy` on deploy
 
-## License
 
-[MIT](LICENSE.md)
