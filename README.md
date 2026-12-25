@@ -1,85 +1,109 @@
-<div align="center">
-  <h1><img src="https://gocart-gs.vercel.app/favicon.ico" width="20" height="20" alt="GoCart Favicon">
-   GoCart</h1>
-  <p>
-    An open-source multi-vendor e-commerce platform built with Next.js and Tailwind CSS.
-  </p>
-  <p>
-    <a href="https://github.com/GreatStackDev/goCart/blob/main/LICENSE.md"><img src="https://img.shields.io/github/license/GreatStackDev/goCart?style=for-the-badge" alt="License"></a>
-    <a href="https://github.com/GreatStackDev/goCart/pulls"><img src="https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=for-the-badge" alt="PRs Welcome"></a>
-    <a href="https://github.com/GreatStackDev/goCart/issues"><img src="https://img.shields.io/github/issues/GreatStackDev/goCart?style=for-the-badge" alt="GitHub issues"></a>
-  </p>
-</div>
+# Merit
 
----
+Premium marketplace for quality products. Free shipping, easy returns, and trusted sellers.
 
-## 📖 Table of Contents
-
-- [✨ Features](#-features)
-- [🛠️ Tech Stack](#-tech-stack)
-- [🚀 Getting Started](#-getting-started)
-- [🤝 Contributing](#-contributing)
-- [📜 License](#-license)
-
----
+Built with Next.js 15 (App Router), React 19, Tailwind CSS v4, Prisma + PostgreSQL, NextAuth, Redux Toolkit, and UploadThing.
 
 ## Features
 
-- **Multi-Vendor Architecture:** Allows multiple vendors to register, manage their own products, and sell on a single platform.
-- **Customer-Facing Storefront:** A beautiful and responsive user interface for customers to browse and purchase products.
-- **Vendor Dashboards:** Dedicated dashboards for vendors to manage products, view sales analytics, and track orders.
-- **Admin Panel:** A comprehensive dashboard for platform administrators to oversee vendors, products, and commissions.
+- **Shopping** — product catalog, search, product details, cart (Redux), checkout
+- **Stores** — vendor storefronts, store admin (add/manage products, orders), store approval flow
+- **Orders** — buyer order history, order tracking, order items
+- **Ratings & reviews** — per product, tied to orders
+- **Coupons** — public/new-user/member coupons with expiry
+- **Addresses** — saved user addresses
+- **Auth** — NextAuth (credentials + optional Google/GitHub OAuth), role-based access (user/admin)
+- **Admin dashboard** — approve stores, manage coupons, view stats
+- **File uploads** — UploadThing v7 for product images and avatars
 
-## 🛠️ Tech Stack <a name="-tech-stack"></a>
+## Tech stack
 
-- **Framework:** Next.js
-- **Styling:** Tailwind CSS
-- **UI Components:** Lucide React for icons
-- **State Management:** Redux Toolkit
+| Layer | Tech |
+|-------|------|
+| Framework | Next.js 15 (App Router, Turbopack) |
+| UI | React 19, Tailwind CSS v4, Lucide icons |
+| State | Redux Toolkit (cart) |
+| Database | PostgreSQL via Prisma ORM (driver adapters) |
+| Auth | NextAuth v4 + `@auth/prisma-adapter` |
+| Uploads | UploadThing v7 |
+| Forms/toast | `react-hot-toast`, `react-hook-form` (via components) |
+| Charts | Recharts (admin dashboard) |
+| Language | TypeScript |
 
-## 🚀 Getting Started <a name="-getting-started"></a>
+## Getting started
 
-First, install the dependencies. We recommend using `npm` for this project.
+### 1. Install dependencies
 
 ```bash
 npm install
 ```
 
-Then, run the development server:
+### 2. Set up environment
+
+Copy the example file and fill in your values:
+
+```bash
+cp .env.example .env
+```
+
+Required variables:
+
+| Variable | Purpose |
+|----------|---------|
+| `DATABASE_URL` | PostgreSQL connection string (pgbouncer) |
+| `DIRECT_URL` | Direct PostgreSQL connection (migrations) |
+| `NEXTAUTH_URL` | App URL (e.g. `http://localhost:3000`) |
+| `NEXTAUTH_SECRET` | `openssl rand -base64 32` |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Optional Google OAuth |
+| `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | Optional GitHub OAuth |
+| `UPLOADTHING_SECRET` / `UPLOADTHING_APP_ID` / `UPLOADTHING_REGION` | UploadThing v7 |
+| `UPLOADTHING_TOKEN` | Optional full v7 token override |
+| `ADMIN_EMAILS` | Comma-separated emails allowed into `/admin` |
+
+Never commit `.env` — it's gitignored.
+
+### 3. Set up the database
+
+```bash
+npx prisma migrate dev
+npx prisma generate
+```
+
+### 4. Run the dev server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/(public)/page.js`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Outfit](https://vercel.com/font), a new font family for Vercel.
+| Script | Description |
+|--------|-------------|
+| `npm run dev` | Start dev server with Turbopack |
+| `npm run build` | Build for production |
+| `npm run start` | Start production server |
+| `npm run lint` | Run Next.js lint |
 
----
+## Project structure
 
-## 🤝 Contributing <a name="-contributing"></a>
+```
+app/              # Next.js App Router (pages, API routes)
+components/       # Shared React components
+lib/              # Prisma client, auth options, Redux slices, hooks
+prisma/           # Prisma schema
+assets/           # Product and brand images
+public/           # Static assets
+```
 
-We welcome contributions! Please see our [CONTRIBUTING.md](./CONTRIBUTING.md) for more details on how to get started.
+## Deployment
 
----
+- Database: any PostgreSQL provider (Supabase, Neon, RDS, etc.)
+- App: Vercel, Railway, Fly, or any Node host
+- Set all `.env.example` variables in your hosting provider
+- Run `npx prisma migrate deploy` on deploy
 
-## 📜 License <a name="-license"></a>
+## License
 
-This project is licensed under the MIT License. See the [LICENSE.md](./LICENSE.md) file for details.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+[MIT](LICENSE.md)

@@ -132,7 +132,27 @@ export default function StoreManageProducts() {
                                     </label>
                                 </td>
                                 <td className="px-4 py-3 text-center">
-                                    <a href={`/store/manage-product/${product.id}`} className="text-brand-600 hover:underline text-sm">Edit</a>
+                                    <div className="flex items-center justify-center gap-2">
+                                        <a href={`/store/manage-product/${product.id}`} className="text-brand-600 hover:underline text-sm">Edit</a>
+                                        <button
+                                            onClick={() => {
+                                                if (confirm('Delete this product? This cannot be undone.')) {
+                                                    toast.promise(
+                                                        fetch(`/api/products/${product.id}`, { method: 'DELETE' }).then(r => r.json()).then(d => {
+                                                            if (!d.success) throw new Error(d.error || 'Failed to delete')
+                                                        }),
+                                                        { loading: 'Deleting...', success: 'Product deleted', error: e => e.message }
+                                                    ).then(() => {
+                                                        // Refresh products list
+                                                        fetchProducts(storeId)
+                                                    })
+                                                }
+                                            }}
+                                            className="text-red-600 hover:underline text-sm"
+                                        >
+                                            Delete
+                                        </button>
+                                    </div>
                                 </td>
                             </tr>
                         ))}
